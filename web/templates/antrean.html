@@ -6,21 +6,46 @@
       <a class="tautan-kecil" href="/">&larr; Beranda</a>
     </div>
 
+    <ol class="langkah-alur" aria-label="Tahapan pengunjung">
+      <li class="aktif"><span>1</span>Pilih layanan</li>
+      <li><span>2</span>Ambil nomor</li>
+      <li><span>3</span>Pantau status</li>
+    </ol>
+
     {{if .TiketTerakhir}}
       <p class="deskripsi">Nomor terakhir diambil</p>
       <a class="nomor-besar nomor-glow tautan-nomor" href="/tiket/{{.TiketTerakhir.ID}}">{{.TiketTerakhir.Nomor}}</a>
       <p class="petunjuk-kecil">Klik nomor untuk melihat status tiket</p>
     {{else}}
-      <p class="deskripsi">Belum ada antrean hari ini.</p>
+      <p class="deskripsi">Belum ada antrean hari ini. Pilih layanan untuk mengambil nomor.</p>
     {{end}}
 
-    <form method="POST" action="/ambil" class="form-antrean">
-      <label for="layanan">Pilih layanan</label>
-      <select id="layanan" name="layanan">
-        {{range .Layanan}}<option value="{{.ID}}">{{.Kode}} — {{.Nama}}</option>{{end}}
-      </select>
-      <button type="submit" class="btn btn-utama">Ambil Nomor</button>
-    </form>
+    <h2 class="judul-kecil">Pilih layanan</h2>
+    <div class="daftar-layanan">
+      {{range .Layanan}}
+        <article class="kartu-layanan" data-layanan-id="{{.ID}}">
+          <div class="layanan-utama">
+            <span class="layanan-kode">{{.Kode}}</span>
+            <div>
+              <h3>{{.Nama}}</h3>
+              <p class="layanan-meta">
+                <span data-live="menunggu">{{.Menunggu}}</span> menunggu
+                &middot; &plusmn; <span data-live="estimasi">{{.EstimasiBaru}}</span> mnt
+                &middot; <span data-live="loket">{{.LoketAktif}}</span> loket
+              </p>
+            </div>
+          </div>
+          <div class="layanan-dipanggil">
+            <span class="label-kecil">Sedang dipanggil</span>
+            <strong data-live="dipanggil">{{if .SedangDipanggil}}{{.SedangDipanggil}}{{else}}&mdash;{{end}}</strong>
+          </div>
+          <form method="POST" action="/ambil">
+            <input type="hidden" name="layanan" value="{{.ID}}">
+            <button type="submit" class="btn btn-utama">Ambil Nomor</button>
+          </form>
+        </article>
+      {{end}}
+    </div>
 
     {{if .Riwayat}}
       <h2 class="judul-kecil">Riwayat hari ini</h2>
@@ -30,4 +55,5 @@
     {{end}}
   </section>
 </main>
+<script src="/static/antrean.js" defer></script>
 {{end}}

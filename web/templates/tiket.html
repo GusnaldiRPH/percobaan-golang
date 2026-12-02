@@ -1,10 +1,16 @@
 {{define "konten"}}
 <main class="halaman-tengah">
-  <section class="kartu-kaca tiket">
+  <section class="kartu-kaca tiket" id="halaman-tiket" data-id="{{.Tiket.ID}}" data-status="{{.Tiket.Status}}">
     <div class="tiket-kepala">
       <span class="status status-{{.Tiket.Status}}">{{.StatusLabel}}</span>
       <a class="tautan-kecil" href="/antrean">&larr; Antrean</a>
     </div>
+
+    <ol class="langkah-alur" aria-label="Tahapan pengunjung">
+      <li class="selesai"><span>1</span>Pilih</li>
+      <li class="selesai"><span>2</span>Ambil</li>
+      <li class="aktif"><span>3</span>Pantau</li>
+    </ol>
 
     <p class="deskripsi">{{.KodeLayanan}} — {{.NamaLayanan}}</p>
     <div class="nomor-besar nomor-glow">{{.Tiket.Nomor}}</div>
@@ -13,16 +19,17 @@
       <dl class="info-tiket">
         <div>
           <dt>Posisi</dt>
-          <dd>{{.Posisi}}</dd>
+          <dd data-live="posisi">{{.Posisi}}</dd>
         </div>
         <div>
           <dt>Estimasi</dt>
-          <dd>&plusmn; {{.Estimasi}} mnt</dd>
+          <dd>&plusmn; <span data-live="estimasi">{{.Estimasi}}</span> mnt</dd>
         </div>
       </dl>
-      <p class="catatan">Mohon tunggu, nomor akan dipanggil sesuai urutan.</p>
+      <p class="catatan">Mohon tunggu, nomor akan dipanggil sesuai urutan. Halaman ini diperbarui otomatis.</p>
     {{else if eq .Tiket.Status "called"}}
       <p class="panggilan">Silakan menuju <strong>{{.Loket}}</strong></p>
+      <p class="catatan">Nomor Anda sedang dipanggil. Segera menuju loket.</p>
     {{else if eq .Tiket.Status "serving"}}
       <p class="panggilan">Sedang dilayani di <strong>{{.Loket}}</strong></p>
     {{else if eq .Tiket.Status "done"}}
@@ -43,4 +50,5 @@
     </div>
   </section>
 </main>
+<script src="/static/tiket.js" defer></script>
 {{end}}

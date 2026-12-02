@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -38,7 +39,7 @@ type DataHalaman struct {
 // DataAntrean adalah data untuk halaman antrean pengunjung.
 type DataAntrean struct {
 	DataHalaman
-	Layanan       []queue.Layanan
+	Layanan       []queue.RingkasanLayanan
 	TiketTerakhir *queue.Tiket
 	Riwayat       []queue.Tiket
 }
@@ -62,6 +63,8 @@ func (a *Aplikasi) daftarRute(mux *http.ServeMux) {
 	mux.HandleFunc("/ambil", a.ambil)
 	mux.HandleFunc("GET /tiket/{id}", a.tiket)
 	mux.HandleFunc("POST /tiket/{id}/batal", a.batalkanTiket)
+	mux.HandleFunc("GET /api/tiket/{id}", a.apiTiket)
+	mux.HandleFunc("GET /api/antrean", a.apiAntrean)
 
 	statis, err := fs.Sub(berkasStatis, "web/static")
 	if err != nil {
@@ -78,12 +81,7 @@ func (a *Aplikasi) antrean(w http.ResponseWriter, r *http.Request) {
 
 	state := a.data.Snapshot()
 
-	layanan := make([]queue.Layanan, 0, len(state.Layanan))
-	for _, l := range state.Layanan {
-		if l.Aktif {
-			layanan = append(layanan, l)
-		}
-	}
+	layanan := queue.RingkasanPerLayanan(state)
 
 	// Urutkan tiket terbaru lebih dulu; tiket batal tidak ditampilkan.
 	tiket := make([]queue.Tiket, 0, len(state.Tiket))
@@ -155,14 +153,6 @@ func (a *Aplikasi) tiket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var layanan queue.Layanan
-	for _, l := range state.Layanan {
-		if l.ID == tiket.LayananID {
-			layanan = l
-			break
-		}
-	}
-
 	data := DataTiket{
 		DataHalaman: DataHalaman{
 			Judul: "Tiket " + tiket.Nomor + " — Hutan Antrean",
@@ -172,7 +162,7 @@ func (a *Aplikasi) tiket(w http.ResponseWriter, r *http.Request) {
 		KodeLayanan: tiket.Kode,
 		NamaLayanan: tiket.LayananNama,
 		Posisi:      queue.PosisiAntrean(*tiket, state.Tiket),
-		Estimasi:    queue.EstimasiTunggu(*tiket, state.Tiket, layanan),
+		Estimasi:    queue.EstimasiTungguState(state, *tiket),
 		StatusLabel: labelStatus(tiket.Status),
 		Loket:       queue.NamaLoket(state, tiket.LoketID),
 		BisaBatal:   tiket.Status == queue.StatusWaiting || tiket.Status == queue.StatusCalled,
@@ -187,6 +177,83 @@ func (a *Aplikasi) batalkanTiket(w http.ResponseWriter, r *http.Request) {
 		*s = queue.BatalkanTiket(*s, id)
 	})
 	http.Redirect(w, r, "/tiket/"+url.PathEscape(id), http.StatusSeeOther)
+}
+
+type tiketJSON struct {
+	Nomor       string `json:"nomor"`
+	Status      string `json:"status"`
+	StatusLabel string `json:"statusLabel"`
+	Posisi      int    `json:"posisi"`
+	Estimasi    int    `json:"estimasi"`
+	Loket       string `json:"loket"`
+	BisaBatal   bool   `json:"bisaBatal"`
+}
+
+func (a *Aplikasi) apiTiket(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	state := a.data.Snapshot()
+
+	var tiket *queue.Tiket
+	for i := range state.Tiket {
+		if state.Tiket[i].ID == id {
+			tiket = &state.Tiket[i]
+			break
+		}
+	}
+	if tiket == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	tulisJSON(w, tiketJSON{
+		Nomor:       tiket.Nomor,
+		Status:      string(tiket.Status),
+		StatusLabel: labelStatus(tiket.Status),
+		Posisi:      queue.PosisiAntrean(*tiket, state.Tiket),
+		Estimasi:    queue.EstimasiTungguState(state, *tiket),
+		Loket:       queue.NamaLoket(state, tiket.LoketID),
+		BisaBatal:   tiket.Status == queue.StatusWaiting || tiket.Status == queue.StatusCalled,
+	})
+}
+
+type ringkasanJSON struct {
+	ID              string `json:"id"`
+	Kode            string `json:"kode"`
+	Nama            string `json:"nama"`
+	Menunggu        int    `json:"menunggu"`
+	SedangDipanggil string `json:"sedangDipanggil"`
+	LoketAktif      int    `json:"loketAktif"`
+	DurasiEfektif   int    `json:"durasiEfektif"`
+	EstimasiBaru    int    `json:"estimasiBaru"`
+}
+
+func (a *Aplikasi) apiAntrean(w http.ResponseWriter, r *http.Request) {
+	state := a.data.Snapshot()
+	ringkasan := queue.RingkasanPerLayanan(state)
+
+	hasil := make([]ringkasanJSON, 0, len(ringkasan))
+	for _, l := range ringkasan {
+		hasil = append(hasil, ringkasanJSON{
+			ID:              l.ID,
+			Kode:            l.Kode,
+			Nama:            l.Nama,
+			Menunggu:        l.Menunggu,
+			SedangDipanggil: l.SedangDipanggil,
+			LoketAktif:      l.LoketAktif,
+			DurasiEfektif:   l.DurasiEfektif,
+			EstimasiBaru:    l.EstimasiBaru,
+		})
+	}
+
+	tulisJSON(w, hasil)
+}
+
+func tulisJSON(w http.ResponseWriter, data any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
 }
 
 func (a *Aplikasi) render(w http.ResponseWriter, halaman string, data any) {

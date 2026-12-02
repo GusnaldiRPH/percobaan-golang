@@ -476,3 +476,145 @@ code {
     transform: none;
   }
 }
+
+/* ---------- Tahapan pengunjung ---------- */
+.antrean {
+  max-width: 560px;
+}
+
+.langkah-alur {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.langkah-alur li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: rgba(167, 243, 208, 0.55);
+}
+
+.langkah-alur li span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(167, 243, 208, 0.3);
+  border-radius: 50%;
+}
+
+.langkah-alur li.aktif {
+  color: var(--teks);
+}
+
+.langkah-alur li.aktif span {
+  color: #03231a;
+  background: var(--mint);
+  border-color: var(--mint);
+  box-shadow: 0 0 14px rgba(110, 231, 183, 0.45);
+}
+
+.langkah-alur li.selesai {
+  color: var(--pucat);
+}
+
+.langkah-alur li.selesai span {
+  color: var(--mint);
+  border-color: rgba(110, 231, 183, 0.55);
+}
+
+.langkah-alur li + li::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  margin-right: 2px;
+  background: rgba(167, 243, 208, 0.3);
+}
+
+.daftar-layanan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.kartu-layanan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(2, 44, 34, 0.42);
+  border: 1px solid rgba(167, 243, 208, 0.2);
+  border-radius: 16px;
+}
+
+.layanan-utama {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.layanan-kode {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mint);
+  background: rgba(5, 150, 105, 0.18);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  border-radius: 12px;
+}
+
+.layanan-utama h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.layanan-meta {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: rgba(167, 243, 208, 0.8);
+}
+
+.layanan-dipanggil {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(167, 243, 208, 0.12);
+}
+
+.label-kecil {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(167, 243, 208, 0.7);
+}
+
+.layanan-dipanggil strong {
+  font-size: 20px;
+  color: var(--mint);
+  text-shadow: 0 0 18px rgba(110, 231, 183, 0.45);
+}
+
+.kartu-layanan form {
+  margin: 0;
+}
+
+.kartu-layanan .btn {
+  width: 100%;
+}

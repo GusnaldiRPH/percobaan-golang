@@ -76,6 +76,16 @@ type TampilanDisplay struct {
 	Berikutnya []Tiket
 }
 
+// RingkasanLayanan adalah data ringkas satu layanan untuk halaman pengunjung.
+type RingkasanLayanan struct {
+	Layanan
+	Menunggu        int
+	SedangDipanggil string
+	LoketAktif      int
+	DurasiEfektif   int
+	EstimasiBaru    int
+}
+
 // TanggalHariIni mengembalikan tanggal lokal dalam format YYYY-MM-DD.
 func TanggalHariIni(t time.Time) string {
 	return t.Format("2006-01-02")
@@ -197,6 +207,109 @@ func PosisiAntrean(tiket Tiket, semua []Tiket) int {
 		}
 	}
 	return jumlah
+}
+
+// JumlahLoketAktif menghitung loket aktif yang melayani sebuah layanan.
+func JumlahLoketAktif(s State, layananID string) int {
+	jumlah := 0
+	for _, l := range s.Loket {
+		if l.Aktif && mengandung(l.LayananIDs, layananID) {
+			jumlah++
+		}
+	}
+	if jumlah == 0 {
+		return 1
+	}
+	return jumlah
+}
+
+// DurasiRataEfektif menghitung rata-rata durasi layanan dari tiket yang sudah selesai.
+// Bila belum ada data, pakai durasi rata-rata bawaan layanan.
+func DurasiRataEfektif(s State, layanan Layanan) int {
+	total := int64(0)
+	jumlah := 0
+	for _, t := range s.Tiket {
+		if t.LayananID != layanan.ID || t.Status != StatusDone {
+			continue
+		}
+		if t.MulaiLayanPada > 0 && t.SelesaiPada > t.MulaiLayanPada {
+			total += t.SelesaiPada - t.MulaiLayanPada
+			jumlah++
+		}
+	}
+	if jumlah == 0 {
+		if layanan.DurasiRata > 0 {
+			return layanan.DurasiRata
+		}
+		return 1
+	}
+	menit := int((total + int64(jumlah)*60000 - 1) / (int64(jumlah) * 60000))
+	if menit < 1 {
+		return 1
+	}
+	return menit
+}
+
+// EstimasiTungguState memperkirakan menit tunggu dengan memperhitungkan jumlah loket aktif.
+func EstimasiTungguState(s State, tiket Tiket) int {
+	if tiket.Status != StatusWaiting {
+		return 0
+	}
+	var layanan Layanan
+	for _, l := range s.Layanan {
+		if l.ID == tiket.LayananID {
+			layanan = l
+			break
+		}
+	}
+	posisi := JumlahDiDepan(tiket, s.Tiket) + 1
+	loket := JumlahLoketAktif(s, tiket.LayananID)
+	gelombang := (posisi + loket - 1) / loket
+	return gelombang * DurasiRataEfektif(s, layanan)
+}
+
+// RingkasanPerLayanan menyiapkan data kartu layanan untuk pengunjung.
+func RingkasanPerLayanan(s State) []RingkasanLayanan {
+	hasil := make([]RingkasanLayanan, 0, len(s.Layanan))
+	for _, l := range s.Layanan {
+		if !l.Aktif {
+			continue
+		}
+
+		menunggu := 0
+		dipanggil := ""
+		dipanggilPada := int64(0)
+		for _, t := range s.Tiket {
+			if t.LayananID != l.ID {
+				continue
+			}
+			if t.Status == StatusWaiting {
+				menunggu++
+			}
+			if (t.Status == StatusCalled || t.Status == StatusServing) && t.DipanggilPada >= dipanggilPada {
+				dipanggil = t.Nomor
+				dipanggilPada = t.DipanggilPada
+			}
+		}
+
+		loket := JumlahLoketAktif(s, l.ID)
+		durasi := DurasiRataEfektif(s, l)
+		gelombang := (menunggu + 1 + loket - 1) / loket
+
+		hasil = append(hasil, RingkasanLayanan{
+			Layanan:         l,
+			Menunggu:        menunggu,
+			SedangDipanggil: dipanggil,
+			LoketAktif:      loket,
+			DurasiEfektif:   durasi,
+			EstimasiBaru:    gelombang * durasi,
+		})
+	}
+
+	sort.SliceStable(hasil, func(i, j int) bool {
+		return hasil[i].Kode < hasil[j].Kode
+	})
+	return hasil
 }
 
 // AmbilTiket membuat tiket baru untuk layanan tertentu.
