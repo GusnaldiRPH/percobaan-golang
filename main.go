@@ -1,226 +1,139 @@
 package main
 
 import (
+	"embed"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"log"
 	"net/http"
-	"sync"
+	"os"
+	"sort"
+	"time"
+
+	"belajar-go/queue"
+	"belajar-go/store"
 )
 
-var (
-	mu      sync.Mutex
-	nomor   int
-	riwayat []string
-)
+//go:embed web/templates/*.html
+var berkasTemplate embed.FS
 
-type Data struct {
+//go:embed web/static
+var berkasStatis embed.FS
+
+// Aplikasi menyimpan dependensi yang dipakai semua handler.
+type Aplikasi struct {
+	tmpl *template.Template
+	data *store.Store
+}
+
+// DataHalaman berisi field yang dipakai layout.
+type DataHalaman struct {
+	Judul string
+	Hujan bool
+}
+
+// DataAntrean adalah data untuk halaman antrean pengunjung.
+type DataAntrean struct {
+	DataHalaman
+	Layanan  []queue.Layanan
 	Terakhir string
 	Riwayat  []string
 }
 
-const halaman = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Antrean Sederhana</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #ecfdf5;
-      background-color: #022c22;
-      background-image:
-        radial-gradient(rgba(167, 243, 208, 0.12) 1px, transparent 1px),
-        linear-gradient(135deg, #022c22 0%, #064e3b 55%, #065f46 100%);
-      background-size: 26px 26px, 100% 100%;
-    }
-    #hujan {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .kartu {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 420px;
-      margin: 24px 16px;
-      padding: 28px 24px;
-      text-align: center;
-      background: rgba(2, 44, 34, 0.55);
-      border: 1px solid rgba(167, 243, 208, 0.25);
-      border-radius: 20px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    .sub { margin: 0; color: #a7f3d0; }
-    .nomor {
-      font-size: 72px;
-      font-weight: 800;
-      color: #6ee7b7;
-      margin: 12px 0;
-      text-shadow: 0 0 24px rgba(110, 231, 183, 0.55);
-    }
-    .aksi { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
-    button {
-      font-size: 16px;
-      font-weight: 600;
-      padding: 12px 22px;
-      border: 0;
-      border-radius: 10px;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    button:hover { transform: translateY(-2px); filter: brightness(1.1); }
-    button:active { transform: translateY(0); }
-    .ambil { background: #059669; }
-    h3 { margin: 24px 0 10px; font-size: 14px; color: #a7f3d0; letter-spacing: 0.08em; text-transform: uppercase; }
-    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    li {
-      padding: 4px 12px;
-      font-size: 14px;
-      background: rgba(167, 243, 208, 0.12);
-      border: 1px solid rgba(167, 243, 208, 0.25);
-      border-radius: 999px;
-    }
-    .tautan { margin: 20px 0 0; font-size: 13px; }
-    .tautan a { color: #a7f3d0; text-decoration: none; transition: color 0.15s ease; }
-    .tautan a:hover { color: #ecfdf5; }
-  </style>
-</head>
-<body>
-  <canvas id="hujan"></canvas>
+func (a *Aplikasi) daftarRute(mux *http.ServeMux) {
+	mux.HandleFunc("/", a.beranda)
+	mux.HandleFunc("/antrean", a.antrean)
+	mux.HandleFunc("/ambil", a.ambil)
 
-  <main class="kartu">
-    <h1>Antrean Sederhana</h1>
-    {{if .Terakhir}}
-      <p class="sub">Nomor antrean kamu</p>
-      <div class="nomor">{{.Terakhir}}</div>
-    {{else}}
-      <p class="sub">Belum ada antrean.</p>
-    {{end}}
+	statis, err := fs.Sub(berkasStatis, "web/static")
+	if err != nil {
+		log.Fatalf("gagal membuka folder statis: %v", err)
+	}
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(statis))))
+}
 
-    <div class="aksi">
-      <form method="POST" action="/ambil">
-        <button type="submit" class="ambil">Ambil Nomor</button>
-      </form>
-    </div>
-
-    {{if .Riwayat}}
-      <h3>Riwayat hari ini</h3>
-      <ul>
-        {{range .Riwayat}}<li>{{.}}</li>{{end}}
-      </ul>
-    {{end}}
-
-    <p class="tautan"><a href="/">Kembali ke beranda &rarr;</a></p>
-  </main>
-
-  <script>
-    (function () {
-      var canvas = document.getElementById('hujan');
-      var ctx = canvas.getContext('2d');
-      var W = 0, H = 0, drops = [];
-
-      function tetesBaru(acak) {
-        return {
-          x: Math.random() * W,
-          y: acak ? Math.random() * H : -30,
-          panjang: 12 + Math.random() * 22,
-          kecepatan: 4 + Math.random() * 6,
-          alpha: 0.15 + Math.random() * 0.35
-        };
-      }
-
-      function ukuran() {
-        W = canvas.width = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-        var jumlah = Math.min(130, Math.floor(W * 0.07) + 30);
-        drops = [];
-        for (var i = 0; i < jumlah; i++) drops.push(tetesBaru(true));
-      }
-
-      function gambar() {
-        ctx.clearRect(0, 0, W, H);
-        ctx.lineWidth = 1.3;
-        ctx.lineCap = 'round';
-        for (var i = 0; i < drops.length; i++) {
-          var d = drops[i];
-          ctx.strokeStyle = 'rgba(167, 243, 208, ' + d.alpha + ')';
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x - d.panjang * 0.15, d.y + d.panjang);
-          ctx.stroke();
-
-          d.y += d.kecepatan;
-          d.x -= d.kecepatan * 0.15;
-          if (d.y > H || d.x < -30) drops[i] = tetesBaru(false);
-        }
-        requestAnimationFrame(gambar);
-      }
-
-      window.addEventListener('resize', ukuran);
-      ukuran();
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gambar();
-      }
-    })();
-  </script>
-</body>
-</html>`
-
-var tmpl = template.Must(template.New("index").Parse(halaman))
-
-func home(w http.ResponseWriter, r *http.Request) {
+func (a *Aplikasi) antrean(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/antrean" {
 		http.NotFound(w, r)
 		return
 	}
 
-	mu.Lock()
-	data := Data{Riwayat: append([]string(nil), riwayat...)}
-	if len(riwayat) > 0 {
-		data.Terakhir = riwayat[len(riwayat)-1]
-	}
-	mu.Unlock()
+	state := a.data.Snapshot()
 
-	if err := tmpl.Execute(w, data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	layanan := make([]queue.Layanan, 0, len(state.Layanan))
+	for _, l := range state.Layanan {
+		if l.Aktif {
+			layanan = append(layanan, l)
+		}
 	}
+
+	// Urutkan tiket terbaru lebih dulu; tiket batal tidak ditampilkan.
+	tiket := make([]queue.Tiket, 0, len(state.Tiket))
+	for _, t := range state.Tiket {
+		if t.Status != queue.StatusCancelled {
+			tiket = append(tiket, t)
+		}
+	}
+	sort.SliceStable(tiket, func(i, j int) bool {
+		return tiket[i].DibuatPada > tiket[j].DibuatPada
+	})
+
+	data := DataAntrean{
+		DataHalaman: DataHalaman{
+			Judul: "Antrean Sederhana — Hutan Antrean",
+			Hujan: true,
+		},
+		Layanan: layanan,
+	}
+
+	if len(tiket) > 0 {
+		data.Terakhir = tiket[0].Nomor
+		for i := 1; i < len(tiket) && len(data.Riwayat) < 7; i++ {
+			data.Riwayat = append(data.Riwayat, tiket[i].Nomor)
+		}
+	}
+
+	a.render(w, "layout", data)
 }
 
-func ambil(w http.ResponseWriter, r *http.Request) {
+func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Redirect(w, r, "/antrean", http.StatusSeeOther)
 		return
 	}
 
-	mu.Lock()
-	nomor++
-	riwayat = append(riwayat, fmt.Sprintf("A-%03d", nomor))
-	mu.Unlock()
+	layananID := r.FormValue("layanan")
+	a.data.Update(func(s *queue.State) {
+		*s = queue.AmbilTiket(*s, layananID, time.Now())
+	})
 
 	http.Redirect(w, r, "/antrean", http.StatusSeeOther)
 }
 
-func main() {
-	http.HandleFunc("/", beranda)
-	http.HandleFunc("/antrean", home)
-	http.HandleFunc("/ambil", ambil)
+func (a *Aplikasi) render(w http.ResponseWriter, nama string, data any) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := a.tmpl.ExecuteTemplate(w, nama, data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
 
-	fmt.Println("Server jalan di http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+func main() {
+	tmpl, err := template.ParseFS(berkasTemplate, "web/templates/*.html")
+	if err != nil {
+		log.Fatalf("gagal memuat template: %v", err)
+	}
+
+	app := &Aplikasi{tmpl: tmpl, data: store.New()}
+
+	mux := http.NewServeMux()
+	app.daftarRute(mux)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	fmt.Printf("Server jalan di http://localhost:%s\n", port)
+	log.Fatal(http.ListenAndServe(":"+port, mux))
 }

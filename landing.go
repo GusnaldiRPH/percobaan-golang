@@ -3,6 +3,9 @@ package main
 import (
 	"html/template"
 	"net/http"
+	"sort"
+
+	"belajar-go/queue"
 )
 
 type BerandaData struct {
@@ -561,8 +564,8 @@ const halamanBeranda = `<!DOCTYPE html>
             <div class="ikon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
-            <h3>Reset aman</h3>
-            <p>Mulai hari baru dengan satu tombol. Aksi penghapusan diberi warna merah dan konfirmasi agar tidak keliru.</p>
+            <h3>Antrean per layanan</h3>
+            <p>Setiap layanan punya penomoran sendiri, jadi antrean A dan B berjalan rapi tanpa saling mengganggu.</p>
           </article>
         </div>
       </section>
@@ -682,25 +685,32 @@ const halamanBeranda = `<!DOCTYPE html>
 
 var tmplBeranda = template.Must(template.New("beranda").Parse(halamanBeranda))
 
-func beranda(w http.ResponseWriter, r *http.Request) {
+func (a *Aplikasi) beranda(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
 
-	mu.Lock()
-	data := BerandaData{Total: len(riwayat)}
-	if len(riwayat) > 0 {
-		data.Terakhir = riwayat[len(riwayat)-1]
-		mulai := len(riwayat) - 1 - 6
-		if mulai < 0 {
-			mulai = 0
-		}
-		for i := len(riwayat) - 2; i >= mulai; i-- {
-			data.Sebelumnya = append(data.Sebelumnya, riwayat[i])
+	state := a.data.Snapshot()
+
+	// Tampilkan tiket terbaru; tiket batal tidak dihitung.
+	tiket := make([]queue.Tiket, 0, len(state.Tiket))
+	for _, t := range state.Tiket {
+		if t.Status != queue.StatusCancelled {
+			tiket = append(tiket, t)
 		}
 	}
-	mu.Unlock()
+	sort.SliceStable(tiket, func(i, j int) bool {
+		return tiket[i].DibuatPada > tiket[j].DibuatPada
+	})
+
+	data := BerandaData{Total: len(tiket)}
+	if len(tiket) > 0 {
+		data.Terakhir = tiket[0].Nomor
+		for i := 1; i < len(tiket) && len(data.Sebelumnya) < 6; i++ {
+			data.Sebelumnya = append(data.Sebelumnya, tiket[i].Nomor)
+		}
+	}
 
 	if err := tmplBeranda.Execute(w, data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

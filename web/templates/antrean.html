@@ -1,0 +1,32 @@
+{{define "konten"}}
+<main class="halaman-tengah">
+  <section class="kartu-kaca antrean">
+    <div class="antrean-kepala">
+      <h1>Antrean <span class="mint">Sederhana</span></h1>
+      <a class="tautan-kecil" href="/">&larr; Beranda</a>
+    </div>
+
+    {{if .Terakhir}}
+      <p class="deskripsi">Nomor terakhir diambil</p>
+      <div class="nomor-besar nomor-glow">{{.Terakhir}}</div>
+    {{else}}
+      <p class="deskripsi">Belum ada antrean hari ini.</p>
+    {{end}}
+
+    <form method="POST" action="/ambil" class="form-antrean">
+      <label for="layanan">Pilih layanan</label>
+      <select id="layanan" name="layanan">
+        {{range .Layanan}}<option value="{{.ID}}">{{.Kode}} — {{.Nama}}</option>{{end}}
+      </select>
+      <button type="submit" class="btn btn-utama">Ambil Nomor</button>
+    </form>
+
+    {{if .Riwayat}}
+      <h2 class="judul-kecil">Riwayat hari ini</h2>
+      <ul class="daftar-chip">
+        {{range .Riwayat}}<li class="chip">{{.}}</li>{{end}}
+      </ul>
+    {{end}}
+  </section>
+</main>
+{{end}}

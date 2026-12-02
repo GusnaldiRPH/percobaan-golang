@@ -1,0 +1,15 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Prototipe Sistem Antrean Online bertema Hujan Malam di Hutan Hijau.">
+  <title>{{.Judul}}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  {{if .Hujan}}<canvas id="hujan" aria-hidden="true"></canvas>{{end}}
+  {{template "konten" .}}
+  {{if .Hujan}}<script src="/static/hujan.js" defer></script>{{end}}
+</body>
+</html>{{end}}
