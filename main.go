@@ -97,6 +97,9 @@ const halaman = `<!DOCTYPE html>
       border: 1px solid rgba(167, 243, 208, 0.25);
       border-radius: 999px;
     }
+    .tautan { margin: 20px 0 0; font-size: 13px; }
+    .tautan a { color: #a7f3d0; text-decoration: none; transition: color 0.15s ease; }
+    .tautan a:hover { color: #ecfdf5; }
   </style>
 </head>
 <body>
@@ -126,6 +129,8 @@ const halaman = `<!DOCTYPE html>
         {{range .Riwayat}}<li>{{.}}</li>{{end}}
       </ul>
     {{end}}
+
+    <p class="tautan"><a href="/beranda">Tentang aplikasi &rarr;</a></p>
   </main>
 
   <script>
@@ -233,6 +238,7 @@ func main() {
 	http.HandleFunc("/", home)
 	http.HandleFunc("/ambil", ambil)
 	http.HandleFunc("/reset", reset)
+	http.HandleFunc("/beranda", beranda)
 
 	fmt.Println("Server jalan di http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
