@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"sort"
 	"time"
@@ -23,7 +24,8 @@ var berkasStatis embed.FS
 
 // Aplikasi menyimpan dependensi yang dipakai semua handler.
 type Aplikasi struct {
-	tmpl *template.Template
+	// Satu set template per halaman agar blok "konten" tidak saling menimpa.
+	tmpl map[string]*template.Template
 	data *store.Store
 }
 
@@ -36,15 +38,30 @@ type DataHalaman struct {
 // DataAntrean adalah data untuk halaman antrean pengunjung.
 type DataAntrean struct {
 	DataHalaman
-	Layanan  []queue.Layanan
-	Terakhir string
-	Riwayat  []string
+	Layanan       []queue.Layanan
+	TiketTerakhir *queue.Tiket
+	Riwayat       []queue.Tiket
+}
+
+// DataTiket adalah data untuk halaman status satu tiket.
+type DataTiket struct {
+	DataHalaman
+	Tiket       queue.Tiket
+	KodeLayanan string
+	NamaLayanan string
+	Posisi      int
+	Estimasi    int
+	StatusLabel string
+	Loket       string
+	BisaBatal   bool
 }
 
 func (a *Aplikasi) daftarRute(mux *http.ServeMux) {
 	mux.HandleFunc("/", a.beranda)
 	mux.HandleFunc("/antrean", a.antrean)
 	mux.HandleFunc("/ambil", a.ambil)
+	mux.HandleFunc("GET /tiket/{id}", a.tiket)
+	mux.HandleFunc("POST /tiket/{id}/batal", a.batalkanTiket)
 
 	statis, err := fs.Sub(berkasStatis, "web/static")
 	if err != nil {
@@ -88,13 +105,14 @@ func (a *Aplikasi) antrean(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(tiket) > 0 {
-		data.Terakhir = tiket[0].Nomor
-		for i := 1; i < len(tiket) && len(data.Riwayat) < 7; i++ {
-			data.Riwayat = append(data.Riwayat, tiket[i].Nomor)
+		data.TiketTerakhir = &tiket[0]
+		data.Riwayat = tiket[1:]
+		if len(data.Riwayat) > 7 {
+			data.Riwayat = data.Riwayat[:7]
 		}
 	}
 
-	a.render(w, "layout", data)
+	a.render(w, "antrean", data)
 }
 
 func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
@@ -104,24 +122,118 @@ func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	}
 
 	layananID := r.FormValue("layanan")
+
+	var baru queue.Tiket
+	var berhasil bool
 	a.data.Update(func(s *queue.State) {
-		*s = queue.AmbilTiket(*s, layananID, time.Now())
+		var state queue.State
+		state, baru, berhasil = queue.AmbilTiketBaru(*s, layananID, time.Now())
+		*s = state
 	})
+
+	if berhasil {
+		http.Redirect(w, r, "/tiket/"+url.PathEscape(baru.ID), http.StatusSeeOther)
+		return
+	}
 
 	http.Redirect(w, r, "/antrean", http.StatusSeeOther)
 }
 
-func (a *Aplikasi) render(w http.ResponseWriter, nama string, data any) {
+func (a *Aplikasi) tiket(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	state := a.data.Snapshot()
+
+	var tiket *queue.Tiket
+	for i := range state.Tiket {
+		if state.Tiket[i].ID == id {
+			tiket = &state.Tiket[i]
+			break
+		}
+	}
+	if tiket == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	var layanan queue.Layanan
+	for _, l := range state.Layanan {
+		if l.ID == tiket.LayananID {
+			layanan = l
+			break
+		}
+	}
+
+	data := DataTiket{
+		DataHalaman: DataHalaman{
+			Judul: "Tiket " + tiket.Nomor + " — Hutan Antrean",
+			Hujan: true,
+		},
+		Tiket:       *tiket,
+		KodeLayanan: tiket.Kode,
+		NamaLayanan: tiket.LayananNama,
+		Posisi:      queue.PosisiAntrean(*tiket, state.Tiket),
+		Estimasi:    queue.EstimasiTunggu(*tiket, state.Tiket, layanan),
+		StatusLabel: labelStatus(tiket.Status),
+		Loket:       queue.NamaLoket(state, tiket.LoketID),
+		BisaBatal:   tiket.Status == queue.StatusWaiting || tiket.Status == queue.StatusCalled,
+	}
+
+	a.render(w, "tiket", data)
+}
+
+func (a *Aplikasi) batalkanTiket(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	a.data.Update(func(s *queue.State) {
+		*s = queue.BatalkanTiket(*s, id)
+	})
+	http.Redirect(w, r, "/tiket/"+url.PathEscape(id), http.StatusSeeOther)
+}
+
+func (a *Aplikasi) render(w http.ResponseWriter, halaman string, data any) {
+	tmpl, ada := a.tmpl[halaman]
+	if !ada {
+		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := a.tmpl.ExecuteTemplate(w, nama, data); err != nil {
+	if err := tmpl.ExecuteTemplate(w, "layout", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
+func labelStatus(status queue.Status) string {
+	switch status {
+	case queue.StatusWaiting:
+		return "Menunggu"
+	case queue.StatusCalled:
+		return "Dipanggil"
+	case queue.StatusServing:
+		return "Sedang Dilayani"
+	case queue.StatusDone:
+		return "Selesai"
+	case queue.StatusSkipped:
+		return "Dilewati"
+	case queue.StatusCancelled:
+		return "Dibatalkan"
+	default:
+		return string(status)
+	}
+}
+
 func main() {
-	tmpl, err := template.ParseFS(berkasTemplate, "web/templates/*.html")
-	if err != nil {
-		log.Fatalf("gagal memuat template: %v", err)
+	// Tiap halaman diparse bersama layout agar blok "konten" terpisah.
+	tmpl := make(map[string]*template.Template)
+	for _, halaman := range []string{"antrean", "tiket"} {
+		t, err := template.ParseFS(
+			berkasTemplate,
+			"web/templates/layout.html",
+			"web/templates/"+halaman+".html",
+		)
+		if err != nil {
+			log.Fatalf("gagal memuat template %s: %v", halaman, err)
+		}
+		tmpl[halaman] = t
 	}
 
 	app := &Aplikasi{tmpl: tmpl, data: store.New()}
