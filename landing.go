@@ -478,7 +478,7 @@ const halamanBeranda = `<!DOCTYPE html>
 
   <div class="bungkus">
     <header class="nav">
-      <a class="brand" href="/beranda">
+      <a class="brand" href="/">
         <span class="mark">
           <svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2C12 2 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-13-7-13z"/>
@@ -489,7 +489,7 @@ const halamanBeranda = `<!DOCTYPE html>
       <nav class="nav-links">
         <a href="#fitur">Fitur</a>
         <a href="#cara">Cara Kerja</a>
-        <a class="nav-cta" href="/">Buka Antrean</a>
+        <a class="nav-cta" href="/antrean">Buka Antrean</a>
       </nav>
     </header>
 
@@ -500,7 +500,7 @@ const halamanBeranda = `<!DOCTYPE html>
           <h1>Antrean yang tenang,<br><span class="mint">seperti hujan malam.</span></h1>
           <p class="lead">Ambil nomor antrean tanpa berdesakan. Dapatkan nomor secara instan, pantau riwayat, dan biarkan suasana hutan hijau membuat menunggu terasa lebih nyaman.</p>
           <div class="hero-actions">
-            <a class="btn primary" href="/">
+            <a class="btn primary" href="/antrean">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
               Ambil Nomor
             </a>
@@ -598,7 +598,7 @@ const halamanBeranda = `<!DOCTYPE html>
             <h2>Siap mengambil nomor?</h2>
             <p>Suasana hutan malam sudah menunggu. Mulai antreanmu dalam satu klik.</p>
           </div>
-          <a class="btn primary" href="/">
+          <a class="btn primary" href="/antrean">
             Buka Halaman Antrean
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </a>
@@ -610,7 +610,7 @@ const halamanBeranda = `<!DOCTYPE html>
   <footer>
     <div class="bungkus footer-dalam">
       <span>&copy; 2026 Hutan Antrean · Hujan Malam di Hutan Hijau</span>
-      <span><a href="/">Halaman Antrean</a> &nbsp;·&nbsp; <a href="#fitur">Fitur</a> &nbsp;·&nbsp; <a href="#cara">Cara Kerja</a></span>
+      <span><a href="/antrean">Halaman Antrean</a> &nbsp;·&nbsp; <a href="#fitur">Fitur</a> &nbsp;·&nbsp; <a href="#cara">Cara Kerja</a></span>
     </div>
   </footer>
 
@@ -683,7 +683,7 @@ const halamanBeranda = `<!DOCTYPE html>
 var tmplBeranda = template.Must(template.New("beranda").Parse(halamanBeranda))
 
 func beranda(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/beranda" {
+	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}

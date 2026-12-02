@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palet "Hujan Malam di Hutan Hijau" */
+  --color-hutan-950: #022c22;
+  --color-hutan-900: #064e3b;
+  --color-hutan-800: #065f46;
+  --color-aksen: #059669;
+  --color-mint: #6ee7b7;
+  --color-mint-pucat: #a7f3d0;
+  --color-teks: #ecfdf5;
+  --color-bahaya: #dc2626;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--color-teks);
+    font-family: var(--font-sans);
+    background-color: var(--color-hutan-950);
+    background-image:
+      radial-gradient(rgba(167, 243, 208, 0.1) 1px, transparent 1.4px),
+      radial-gradient(1100px 620px at 12% -10%, rgba(5, 150, 105, 0.28), transparent 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(6, 95, 70, 0.55), transparent 65%),
+      linear-gradient(160deg, #022c22 0%, #064e3b 55%, #022c22 100%);
+    background-size: 26px 26px, 100% 100%, 100% 100%, 100% 100%;
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(110, 231, 183, 0.32);
+    color: var(--color-teks);
+  }
+}
+
+@layer components {
+  /* Kartu kaca semi-transparan dengan garis mint tipis. */
+  .glass {
+    border: 1px solid rgba(167, 243, 208, 0.24);
+    border-radius: 20px;
+    background: rgba(2, 44, 34, 0.5);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1;
+    border: 0;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition:
+      transform 0.16s ease,
+      filter 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    color: #03231a;
+    background: linear-gradient(135deg, var(--color-mint), #34d399 55%, var(--color-aksen));
+    box-shadow:
+      0 14px 34px rgba(5, 150, 105, 0.42),
+      0 0 24px rgba(110, 231, 183, 0.28);
+  }
+
+  .btn-ghost {
+    color: var(--color-teks);
+    border: 1px solid rgba(167, 243, 208, 0.3);
+    background: rgba(167, 243, 208, 0.07);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .btn-danger {
+    color: #fff;
+    background: var(--color-bahaya);
+    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.35);
+  }
+
+  .btn:not(:disabled):hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  .btn:not(:disabled):active {
+    transform: translateY(0);
+  }
+
+  /* Nomor antrean besar dengan efek glow hijau. */
+  .nomor-glow {
+    color: var(--color-mint);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-shadow:
+      0 0 18px rgba(110, 231, 183, 0.55),
+      0 0 48px rgba(5, 150, 105, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn:not(:disabled):hover {
+    transform: none;
+  }
+}

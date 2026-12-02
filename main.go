@@ -87,7 +87,6 @@ const halaman = `<!DOCTYPE html>
     button:hover { transform: translateY(-2px); filter: brightness(1.1); }
     button:active { transform: translateY(0); }
     .ambil { background: #059669; }
-    .reset { background: #dc2626; }
     h3 { margin: 24px 0 10px; font-size: 14px; color: #a7f3d0; letter-spacing: 0.08em; text-transform: uppercase; }
     ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     li {
@@ -118,9 +117,6 @@ const halaman = `<!DOCTYPE html>
       <form method="POST" action="/ambil">
         <button type="submit" class="ambil">Ambil Nomor</button>
       </form>
-      <form method="POST" action="/reset" onsubmit="return confirm('Reset semua antrean?')">
-        <button type="submit" class="reset">Reset</button>
-      </form>
     </div>
 
     {{if .Riwayat}}
@@ -130,7 +126,7 @@ const halaman = `<!DOCTYPE html>
       </ul>
     {{end}}
 
-    <p class="tautan"><a href="/beranda">Tentang aplikasi &rarr;</a></p>
+    <p class="tautan"><a href="/">Kembali ke beranda &rarr;</a></p>
   </main>
 
   <script>
@@ -189,7 +185,7 @@ const halaman = `<!DOCTYPE html>
 var tmpl = template.Must(template.New("index").Parse(halaman))
 
 func home(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
+	if r.URL.Path != "/antrean" {
 		http.NotFound(w, r)
 		return
 	}
@@ -208,7 +204,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 
 func ambil(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		http.Redirect(w, r, "/antrean", http.StatusSeeOther)
 		return
 	}
 
@@ -217,28 +213,13 @@ func ambil(w http.ResponseWriter, r *http.Request) {
 	riwayat = append(riwayat, fmt.Sprintf("A-%03d", nomor))
 	mu.Unlock()
 
-	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-func reset(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
-
-	mu.Lock()
-	nomor = 0
-	riwayat = nil
-	mu.Unlock()
-
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/antrean", http.StatusSeeOther)
 }
 
 func main() {
-	http.HandleFunc("/", home)
+	http.HandleFunc("/", beranda)
+	http.HandleFunc("/antrean", home)
 	http.HandleFunc("/ambil", ambil)
-	http.HandleFunc("/reset", reset)
-	http.HandleFunc("/beranda", beranda)
 
 	fmt.Println("Server jalan di http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))

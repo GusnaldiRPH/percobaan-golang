@@ -1,0 +1,21 @@
+# Dependensi
+/node_modules
+
+# Build Next.js
+/.next
+/out
+
+# Berkas lokal
+.env*
+!.env.example
+*.log
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
