@@ -1,0 +1,46 @@
+{{define "konten"}}
+<main class="halaman-tengah">
+  <section class="kartu-kaca tiket">
+    <div class="tiket-kepala">
+      <span class="status status-{{.Tiket.Status}}">{{.StatusLabel}}</span>
+      <a class="tautan-kecil" href="/antrean">&larr; Antrean</a>
+    </div>
+
+    <p class="deskripsi">{{.KodeLayanan}} — {{.NamaLayanan}}</p>
+    <div class="nomor-besar nomor-glow">{{.Tiket.Nomor}}</div>
+
+    {{if eq .Tiket.Status "waiting"}}
+      <dl class="info-tiket">
+        <div>
+          <dt>Posisi</dt>
+          <dd>{{.Posisi}}</dd>
+        </div>
+        <div>
+          <dt>Estimasi</dt>
+          <dd>&plusmn; {{.Estimasi}} mnt</dd>
+        </div>
+      </dl>
+      <p class="catatan">Mohon tunggu, nomor akan dipanggil sesuai urutan.</p>
+    {{else if eq .Tiket.Status "called"}}
+      <p class="panggilan">Silakan menuju <strong>{{.Loket}}</strong></p>
+    {{else if eq .Tiket.Status "serving"}}
+      <p class="panggilan">Sedang dilayani di <strong>{{.Loket}}</strong></p>
+    {{else if eq .Tiket.Status "done"}}
+      <p class="catatan">Terima kasih, layanan sudah selesai.</p>
+    {{else if eq .Tiket.Status "skipped"}}
+      <p class="catatan">Nomor ini dilewati. Silakan ambil nomor baru.</p>
+    {{else}}
+      <p class="catatan">Tiket ini sudah dibatalkan.</p>
+    {{end}}
+
+    <div class="aksi-tiket">
+      {{if .BisaBatal}}
+        <form method="POST" action="/tiket/{{.Tiket.ID}}/batal" onsubmit="return confirm('Batalkan tiket ini?')">
+          <button type="submit" class="btn btn-bahaya">Batalkan Tiket</button>
+        </form>
+      {{end}}
+      <a class="btn btn-hantu" href="/antrean">Ambil Nomor Lagi</a>
+    </div>
+  </section>
+</main>
+{{end}}

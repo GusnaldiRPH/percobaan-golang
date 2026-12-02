@@ -201,6 +201,12 @@ func PosisiAntrean(tiket Tiket, semua []Tiket) int {
 
 // AmbilTiket membuat tiket baru untuk layanan tertentu.
 func AmbilTiket(s State, layananID string, sekarang time.Time) State {
+	s, _, _ = AmbilTiketBaru(s, layananID, sekarang)
+	return s
+}
+
+// AmbilTiketBaru seperti AmbilTiket, tetapi juga mengembalikan tiket baru.
+func AmbilTiketBaru(s State, layananID string, sekarang time.Time) (State, Tiket, bool) {
 	var layanan *Layanan
 	for i := range s.Layanan {
 		if s.Layanan[i].ID == layananID && s.Layanan[i].Aktif {
@@ -209,7 +215,7 @@ func AmbilTiket(s State, layananID string, sekarang time.Time) State {
 		}
 	}
 	if layanan == nil {
-		return s
+		return s, Tiket{}, false
 	}
 
 	urutan := UrutanBerikutnya(s.Tiket, layananID)
@@ -225,7 +231,7 @@ func AmbilTiket(s State, layananID string, sekarang time.Time) State {
 	}
 
 	s.Tiket = append(salinTiket(s.Tiket), baru)
-	return s
+	return s, baru, true
 }
 
 // BatalkanTiket membatalkan tiket milik pengunjung (selama belum selesai).

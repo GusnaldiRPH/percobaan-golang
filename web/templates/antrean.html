@@ -6,9 +6,10 @@
       <a class="tautan-kecil" href="/">&larr; Beranda</a>
     </div>
 
-    {{if .Terakhir}}
+    {{if .TiketTerakhir}}
       <p class="deskripsi">Nomor terakhir diambil</p>
-      <div class="nomor-besar nomor-glow">{{.Terakhir}}</div>
+      <a class="nomor-besar nomor-glow tautan-nomor" href="/tiket/{{.TiketTerakhir.ID}}">{{.TiketTerakhir.Nomor}}</a>
+      <p class="petunjuk-kecil">Klik nomor untuk melihat status tiket</p>
     {{else}}
       <p class="deskripsi">Belum ada antrean hari ini.</p>
     {{end}}
@@ -24,7 +25,7 @@
     {{if .Riwayat}}
       <h2 class="judul-kecil">Riwayat hari ini</h2>
       <ul class="daftar-chip">
-        {{range .Riwayat}}<li class="chip">{{.}}</li>{{end}}
+        {{range .Riwayat}}<li><a class="chip" href="/tiket/{{.ID}}">{{.Nomor}}</a></li>{{end}}
       </ul>
     {{end}}
   </section>
