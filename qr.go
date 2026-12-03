@@ -28,7 +28,12 @@ type DataQR struct {
 // localhost dengan IP LAN agar bisa dipindai dari HP.
 func alamatDasar(r *http.Request) string {
 	if base := strings.TrimSpace(os.Getenv("BASE_URL")); base != "" {
-		return strings.TrimRight(base, "/")
+		if !strings.Contains(base, "://") {
+			base = "http://" + base
+		}
+		if u, err := url.Parse(base); err == nil && u.Scheme != "" && u.Host != "" {
+			return u.Scheme + "://" + u.Host
+		}
 	}
 
 	skema := "http"
