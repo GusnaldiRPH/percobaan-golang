@@ -3,13 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Prototipe Sistem Antrean Online bertema Hujan Malam di Hutan Hijau.">
+  <meta name="description" content="Hutan Antrean — sistem antrean digital presisi. Pantau posisi, estimasi, dan tiket lewat QR.">
+  <meta name="theme-color" content="#07080a">
   <title>{{.Judul}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  {{if .Hujan}}<canvas id="hujan" aria-hidden="true"></canvas>{{end}}
+  <header class="topbar">
+    <a class="topbar-brand" href="/" aria-label="Hutan Antrean — Beranda">
+      <span class="topbar-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"/>
+          <path d="m3 7 9 5 9-5"/>
+          <path d="M12 12v10"/>
+        </svg>
+      </span>
+      <span class="topbar-name">Hutan<span>Antrean</span></span>
+    </a>
+    <span class="topbar-status"><i aria-hidden="true"></i> System Online</span>
+  </header>
   {{template "konten" .}}
-  {{if .Hujan}}<script src="/static/hujan.js" defer></script>{{end}}
 </body>
 </html>{{end}}
