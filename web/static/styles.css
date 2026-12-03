@@ -1188,6 +1188,27 @@ select:focus-visible {
   margin-top: 26px;
 }
 
+.pesan-aksi {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  color: #d1fae5;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.pesan-gagal {
+  color: var(--danger-text);
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+.tiket-aktif .petunjuk-kecil {
+  margin-top: 6px;
+}
+
 @media (max-width: 600px) {
   .petugas {
     padding: 26px 20px;

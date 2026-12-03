@@ -11,6 +11,10 @@
 
     <p class="deskripsi">Pilih loket, panggil antrean berikutnya, lalu layani pengunjung. Nomor baru tetap bisa dibuat dari panel ini.</p>
 
+    {{if .Pesan}}
+      <p class="pesan-aksi{{if .PesanGagal}} pesan-gagal{{end}}" role="status">{{.Pesan}}</p>
+    {{end}}
+
     {{if .AdaLoket}}
       <h2 class="judul-kecil">Pilih loket</h2>
       <div class="pilihan-loket">
@@ -33,6 +37,9 @@
             <span class="status status-{{.TiketAktif.Status}}">{{.StatusAktif}}</span>
             <div class="nomor-besar nomor-glow">{{.TiketAktif.Nomor}}</div>
             <p class="deskripsi">{{.TiketAktif.Kode}} &mdash; {{.TiketAktif.LayananNama}}</p>
+            {{if .WaktuDipanggil}}
+              <p class="petunjuk-kecil">Dipanggil pukul {{.WaktuDipanggil}}{{if .WaktuMulai}} &middot; mulai {{.WaktuMulai}}{{end}}</p>
+            {{end}}
           </div>
 
           <div class="aksi-tiket aksi-operator">

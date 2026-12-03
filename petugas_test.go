@@ -26,8 +26,12 @@ func TestAksiPetugasAlurLoket(t *testing.T) {
 		if w.Code != http.StatusSeeOther {
 			t.Fatalf("%s: status %d", nama, w.Code)
 		}
-		if lokasi := w.Header().Get("Location"); lokasi != "/petugas?loket=lkt-3" {
-			t.Fatalf("%s: lokasi %q", nama, lokasi)
+		lokasi, err := url.Parse(w.Header().Get("Location"))
+		if err != nil {
+			t.Fatalf("%s: lokasi tidak valid: %v", nama, err)
+		}
+		if lokasi.Path != "/petugas" || lokasi.Query().Get("loket") != "lkt-3" || lokasi.Query().Get("pesan") != nama {
+			t.Fatalf("%s: lokasi %q", nama, lokasi.String())
 		}
 	}
 
@@ -36,11 +40,15 @@ func TestAksiPetugasAlurLoket(t *testing.T) {
 	if !ada || aktif.Status != queue.StatusCalled {
 		t.Fatalf("setelah panggil: aktif=%+v ada=%v", aktif, ada)
 	}
+	dipanggilAwal := aktif.DipanggilPada
 
 	aksi("panggil-ulang")
 	aktif, ada = queue.TiketAktifLoket(app.data.Snapshot(), "lkt-3")
 	if !ada || aktif.Status != queue.StatusCalled {
 		t.Fatalf("setelah panggil ulang: %+v", aktif)
+	}
+	if aktif.DipanggilPada <= dipanggilAwal {
+		t.Fatalf("waktu panggil tidak bertambah: %d -> %d", dipanggilAwal, aktif.DipanggilPada)
 	}
 
 	aksi("layani")
@@ -67,6 +75,13 @@ func TestAksiPetugasLoketTidakAktif(t *testing.T) {
 
 	if w.Code != http.StatusSeeOther {
 		t.Fatalf("status %d", w.Code)
+	}
+	lokasi, err := url.Parse(w.Header().Get("Location"))
+	if err != nil {
+		t.Fatalf("lokasi tidak valid: %v", err)
+	}
+	if lokasi.Query().Get("pesan") != "gagal" {
+		t.Fatalf("pesan %q, mau gagal", lokasi.Query().Get("pesan"))
 	}
 	sesudah := app.data.Snapshot()
 	if !reflect.DeepEqual(sebelum.Tiket, sesudah.Tiket) {

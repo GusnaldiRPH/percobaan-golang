@@ -17,11 +17,24 @@ type DataPetugas struct {
 	AdaLoket       bool
 	TiketAktif     *queue.Tiket
 	StatusAktif    string
+	WaktuDipanggil string
+	WaktuMulai     string
 	Berikutnya     []queue.Tiket
 	JumlahMenunggu int
 	SisaMenunggu   int
 	BisaPanggil    bool
 	Terakhir       *queue.Tiket
+	Pesan          string
+	PesanGagal     bool
+}
+
+var pesanAksi = map[string]string{
+	"panggil":       "Tiket berikutnya berhasil dipanggil.",
+	"panggil-ulang": "Panggilan berhasil diulang.",
+	"lewati":        "Tiket berhasil dilewati.",
+	"layani":        "Layanan berhasil dimulai.",
+	"selesai":       "Tiket berhasil diselesaikan.",
+	"gagal":         "Aksi tidak dapat dilakukan. Coba muat ulang halaman.",
 }
 
 func (a *Aplikasi) petugas(w http.ResponseWriter, r *http.Request) {
@@ -32,16 +45,19 @@ func (a *Aplikasi) petugas(w http.ResponseWriter, r *http.Request) {
 
 	state := a.data.Snapshot()
 	loket, ada := pilihLoket(state, r.URL.Query().Get("loket"))
+	kodePesan := r.URL.Query().Get("pesan")
 
 	data := DataPetugas{
 		DataHalaman: DataHalaman{
 			Judul: "Area Petugas — Hutan Antrean",
 			Hujan: false,
 		},
-		Layanan:  queue.RingkasanPerLayanan(state),
-		Loket:    daftarLoketAktif(state),
-		AdaLoket: ada,
-		Terakhir: tiketTerakhir(state),
+		Layanan:    queue.RingkasanPerLayanan(state),
+		Loket:      daftarLoketAktif(state),
+		AdaLoket:   ada,
+		Terakhir:   tiketTerakhir(state),
+		Pesan:      pesanAksi[kodePesan],
+		PesanGagal: kodePesan == "gagal",
 	}
 
 	if ada {
@@ -49,6 +65,8 @@ func (a *Aplikasi) petugas(w http.ResponseWriter, r *http.Request) {
 		if tiket, ok := queue.TiketAktifLoket(state, loket.ID); ok {
 			data.TiketAktif = &tiket
 			data.StatusAktif = labelStatus(tiket.Status)
+			data.WaktuDipanggil = jamDariMillis(tiket.DipanggilPada)
+			data.WaktuMulai = jamDariMillis(tiket.MulaiLayanPada)
 		}
 
 		semua := queue.TiketMenungguLoket(state, loket.ID, 0)
@@ -75,10 +93,13 @@ func (a *Aplikasi) aksiPetugas(w http.ResponseWriter, r *http.Request) {
 	aksi := r.FormValue("aksi")
 	sekarang := time.Now()
 
+	berhasil := false
 	a.data.Update(func(s *queue.State) {
 		if !loketAktif(*s, loketID) {
 			return
 		}
+
+		sebelum, adaSebelum := queue.TiketAktifLoket(*s, loketID)
 
 		switch aksi {
 		case "panggil":
@@ -92,13 +113,44 @@ func (a *Aplikasi) aksiPetugas(w http.ResponseWriter, r *http.Request) {
 		case "selesai":
 			*s = queue.SelesaikanTiket(*s, loketID, sekarang)
 		}
+
+		sesudah, adaSesudah := queue.TiketAktifLoket(*s, loketID)
+		switch aksi {
+		case "panggil":
+			berhasil = !adaSebelum && adaSesudah
+		case "panggil-ulang":
+			berhasil = adaSebelum && adaSesudah && sesudah.ID == sebelum.ID && sesudah.DipanggilPada > sebelum.DipanggilPada
+		case "lewati":
+			berhasil = adaSebelum && (!adaSesudah || sesudah.ID != sebelum.ID)
+		case "layani":
+			berhasil = adaSebelum && adaSesudah && sesudah.ID == sebelum.ID && sebelum.Status == queue.StatusCalled && sesudah.Status == queue.StatusServing
+		case "selesai":
+			berhasil = adaSebelum && sebelum.Status == queue.StatusServing && (!adaSesudah || sesudah.ID != sebelum.ID)
+		}
 	})
 
-	tujuan := "/petugas"
+	parameter := url.Values{}
 	if loketID != "" {
-		tujuan += "?loket=" + url.QueryEscape(loketID)
+		parameter.Set("loket", loketID)
+	}
+	if berhasil {
+		parameter.Set("pesan", aksi)
+	} else {
+		parameter.Set("pesan", "gagal")
+	}
+
+	tujuan := "/petugas"
+	if encoded := parameter.Encode(); encoded != "" {
+		tujuan += "?" + encoded
 	}
 	http.Redirect(w, r, tujuan, http.StatusSeeOther)
+}
+
+func jamDariMillis(ms int64) string {
+	if ms <= 0 {
+		return ""
+	}
+	return time.UnixMilli(ms).Format("15:04:05")
 }
 
 func daftarLoketAktif(s queue.State) []queue.Loket {

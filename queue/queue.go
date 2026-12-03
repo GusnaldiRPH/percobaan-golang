@@ -468,10 +468,15 @@ func PanggilUlang(s State, loketID string, sekarang time.Time) State {
 		return s
 	}
 
+	waktu := sekarang.UnixMilli()
+	if waktu <= aktif.DipanggilPada {
+		waktu = aktif.DipanggilPada + 1
+	}
+
 	baru := salinTiket(s.Tiket)
 	for i := range baru {
 		if baru[i].ID == aktif.ID {
-			baru[i].DipanggilPada = sekarang.UnixMilli()
+			baru[i].DipanggilPada = waktu
 		}
 	}
 	s.Tiket = baru

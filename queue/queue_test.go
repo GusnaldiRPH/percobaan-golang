@@ -1,6 +1,9 @@
 package queue
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestTiketMenungguLoket(t *testing.T) {
 	state := SeedState()
@@ -20,5 +23,22 @@ func TestTiketMenungguLoket(t *testing.T) {
 
 	if hasil := TiketMenungguLoket(state, "lkt-tidak-ada", 0); hasil != nil {
 		t.Fatalf("loket tidak ada: %+v", hasil)
+	}
+}
+
+func TestPanggilUlangSelaluMemperbaruiWaktu(t *testing.T) {
+	state := SeedState()
+	waktu := time.UnixMilli(1000)
+	state = PanggilBerikutnya(state, "lkt-3", waktu)
+
+	awal, ada := TiketAktifLoket(state, "lkt-3")
+	if !ada {
+		t.Fatal("belum ada tiket aktif")
+	}
+
+	state = PanggilUlang(state, "lkt-3", waktu)
+	akhir, ada := TiketAktifLoket(state, "lkt-3")
+	if !ada || akhir.DipanggilPada <= awal.DipanggilPada {
+		t.Fatalf("waktu panggil tidak bertambah: %d -> %d", awal.DipanggilPada, akhir.DipanggilPada)
 	}
 }
