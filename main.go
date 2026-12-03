@@ -152,7 +152,10 @@ func (a *Aplikasi) tiket(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if tiket == nil {
-		http.NotFound(w, r)
+		a.render(w, "hilang", DataHalaman{
+			Judul: "Tiket Tidak Ditemukan — Hutan Antrean",
+			Hujan: false,
+		})
 		return
 	}
 
@@ -294,7 +297,7 @@ func labelStatus(status queue.Status) string {
 func main() {
 	// Tiap halaman diparse bersama layout agar blok "konten" terpisah.
 	tmpl := make(map[string]*template.Template)
-	for _, halaman := range []string{"antrean", "tiket", "petugas", "qr"} {
+	for _, halaman := range []string{"antrean", "tiket", "petugas", "qr", "hilang"} {
 		t, err := template.ParseFS(
 			berkasTemplate,
 			"web/templates/layout.html",
@@ -306,7 +309,11 @@ func main() {
 		tmpl[halaman] = t
 	}
 
-	app := &Aplikasi{tmpl: tmpl, data: store.New()}
+	dataFile := os.Getenv("DATA_FILE")
+	if dataFile == "" {
+		dataFile = "data/antrean.json"
+	}
+	app := &Aplikasi{tmpl: tmpl, data: store.NewBerkas(dataFile)}
 
 	mux := http.NewServeMux()
 	app.daftarRute(mux)
@@ -317,6 +324,7 @@ func main() {
 	}
 
 	fmt.Printf("Server jalan di http://localhost:%s\n", port)
+	fmt.Printf("Data: %s\n", dataFile)
 	if base := os.Getenv("BASE_URL"); base != "" {
 		fmt.Printf("QR memakai BASE_URL=%s\n", base)
 	} else if ip := ipLokal(); ip != "" {

@@ -2,7 +2,7 @@
 
 Prototipe sistem antrean berbasis web yang dibuat dengan **Go** untuk latihan dan proyek PKL. Pengunjung mengambil nomor antrean, petugas memanggil dari panel loket, dan layar display menampilkan nomor yang sedang dipanggil.
 
-> Status: **prototipe**. Data disimpan di memori server (tanpa database), jadi data hilang saat server dimatikan.
+> Status: **prototipe**. Data disimpan di memori dan dipersistensikan ke `data/antrean.json`, jadi tiket tetap ada setelah restart selama berkasnya tidak dihapus. Untuk deploy multi-instance, tetap perlu database bersama.
 
 ## Fitur
 
@@ -26,7 +26,7 @@ Prototipe sistem antrean berbasis web yang dibuat dengan **Go** untuk latihan da
 
 - Go (`net/http`, `html/template`)
 - HTML, CSS, dan JavaScript
-- Penyimpanan data in-memory
+- Penyimpanan data in-memory dengan persistensi berkas JSON
 
 ## Cara Menjalankan
 
@@ -40,6 +40,12 @@ go run .
 ```
 
 Buka **http://localhost:8080** di browser.
+
+## Konfigurasi
+
+- `PORT` — port server (default `8080`).
+- `DATA_FILE` — lokasi berkas data (default `data/antrean.json`).
+- `BASE_URL` — origin publik untuk QR, misalnya `https://antrean.example.com` (tanpa path).
 
 ## Struktur Proyek
 

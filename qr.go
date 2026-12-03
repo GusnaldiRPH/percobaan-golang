@@ -123,7 +123,10 @@ func (a *Aplikasi) tiketQR(w http.ResponseWriter, r *http.Request) {
 	state := a.data.Snapshot()
 	tiket := cariTiket(state.Tiket, id)
 	if tiket == nil {
-		http.NotFound(w, r)
+		a.render(w, "hilang", DataHalaman{
+			Judul: "Tiket Tidak Ditemukan — Hutan Antrean",
+			Hujan: false,
+		})
 		return
 	}
 
@@ -145,13 +148,9 @@ func (a *Aplikasi) tiketQR(w http.ResponseWriter, r *http.Request) {
 
 func (a *Aplikasi) gambarQR(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	state := a.data.Snapshot()
-	tiket := cariTiket(state.Tiket, id)
-	if tiket == nil {
-		http.NotFound(w, r)
-		return
-	}
 
+	// QR hanya berisi URL, jadi tidak perlu mencari tiket di store.
+	// Ini membuat gambar tetap tampil walau data tiket sudah tidak ada.
 	urlTiket := alamatDasar(r) + "/tiket/" + url.PathEscape(id)
 	png, err := qrcode.Encode(urlTiket, qrcode.Medium, 320)
 	if err != nil {
@@ -162,6 +161,6 @@ func (a *Aplikasi) gambarQR(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "image/png")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Length", strconv.Itoa(len(png)))
-	w.Header().Set("Content-Disposition", `inline; filename="tiket-`+tiket.Nomor+`.png"`)
+	w.Header().Set("Content-Disposition", `inline; filename="tiket.png"`)
 	_, _ = w.Write(png)
 }

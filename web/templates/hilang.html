@@ -1,0 +1,18 @@
+{{define "konten"}}
+<main class="halaman-tengah">
+  <section class="kartu-kaca tiket">
+    <div class="tiket-kepala">
+      <span class="status status-cancelled">Tidak Ditemukan</span>
+      <a class="tautan-kecil" href="/antrean">&larr; Antrean</a>
+    </div>
+
+    <p class="deskripsi">Tiket tidak ditemukan</p>
+    <p class="catatan">Data tiket ini tidak ada di server. Kalau server baru di-restart atau di-deploy ulang, tiket lama bisa hilang. Silakan minta petugas membuatkan nomor baru.</p>
+
+    <div class="aksi-tiket">
+      <a class="btn btn-utama" href="/petugas">Buat Nomor Baru</a>
+      <a class="btn btn-hantu" href="/antrean">Halaman Antrean</a>
+    </div>
+  </section>
+</main>
+{{end}}
