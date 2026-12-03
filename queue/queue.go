@@ -378,6 +378,41 @@ func TiketAktifLoket(s State, loketID string) (Tiket, bool) {
 	return hasil, ada
 }
 
+// TiketMenungguLoket mengembalikan tiket menunggu untuk layanan yang dilayani
+// loket, terurut sesuai urutan pemanggilan. Bila batas > 0, hasil dibatasi.
+func TiketMenungguLoket(s State, loketID string, batas int) []Tiket {
+	var loket *Loket
+	for i := range s.Loket {
+		if s.Loket[i].ID == loketID && s.Loket[i].Aktif {
+			loket = &s.Loket[i]
+			break
+		}
+	}
+	if loket == nil {
+		return nil
+	}
+
+	hasil := make([]Tiket, 0)
+	for _, t := range s.Tiket {
+		if t.Status != StatusWaiting || !mengandung(loket.LayananIDs, t.LayananID) {
+			continue
+		}
+		hasil = append(hasil, t)
+	}
+
+	sort.SliceStable(hasil, func(i, j int) bool {
+		if hasil[i].Urutan != hasil[j].Urutan {
+			return hasil[i].Urutan < hasil[j].Urutan
+		}
+		return hasil[i].DibuatPada < hasil[j].DibuatPada
+	})
+
+	if batas > 0 && len(hasil) > batas {
+		hasil = hasil[:batas]
+	}
+	return hasil
+}
+
 // PanggilBerikutnya memanggil tiket menunggu berikutnya untuk loket.
 func PanggilBerikutnya(s State, loketID string, sekarang time.Time) State {
 	var loket *Loket

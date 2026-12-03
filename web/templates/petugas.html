@@ -1,6 +1,6 @@
 {{define "konten"}}
 <main class="halaman-tengah">
-  <section class="kartu-kaca antrean">
+  <section class="kartu-kaca petugas">
     <div class="antrean-kepala">
       <h1>Area <span class="mint">Petugas</span></h1>
       <div class="tautan-grup">
@@ -9,15 +9,90 @@
       </div>
     </div>
 
-    <p class="deskripsi">Pilih layanan untuk membuat nomor. Setelah nomor dibuat, tunjukkan QR kepada pengunjung untuk dipindai.</p>
+    <p class="deskripsi">Pilih loket, panggil antrean berikutnya, lalu layani pengunjung. Nomor baru tetap bisa dibuat dari panel ini.</p>
 
-    <ol class="langkah-alur" aria-label="Tahapan petugas">
-      <li class="aktif"><span>1</span>Pilih layanan</li>
-      <li><span>2</span>Buat nomor</li>
-      <li><span>3</span>Serahkan QR</li>
-    </ol>
+    {{if .AdaLoket}}
+      <h2 class="judul-kecil">Pilih loket</h2>
+      <div class="pilihan-loket">
+        {{range .Loket}}
+          <a class="chip{{if eq .ID $.LoketTerpilih.ID}} chip-aktif{{end}}" href="/petugas?loket={{.ID | urlquery}}">{{.Nama}}</a>
+        {{end}}
+      </div>
 
-    <h2 class="judul-kecil">Layanan tersedia</h2>
+      <div class="panel-operator">
+        <div class="operator-kepala">
+          <div>
+            <span class="label-kecil">Loket aktif</span>
+            <h2>{{.LoketTerpilih.Nama}}</h2>
+          </div>
+          <span class="label-kecil">{{.JumlahMenunggu}} menunggu</span>
+        </div>
+
+        {{if .TiketAktif}}
+          <div class="tiket-aktif">
+            <span class="status status-{{.TiketAktif.Status}}">{{.StatusAktif}}</span>
+            <div class="nomor-besar nomor-glow">{{.TiketAktif.Nomor}}</div>
+            <p class="deskripsi">{{.TiketAktif.Kode}} &mdash; {{.TiketAktif.LayananNama}}</p>
+          </div>
+
+          <div class="aksi-tiket aksi-operator">
+            {{if eq .TiketAktif.Status "called"}}
+              <form method="POST" action="/petugas/aksi">
+                <input type="hidden" name="loket" value="{{.LoketTerpilih.ID}}">
+                <input type="hidden" name="aksi" value="layani">
+                <button type="submit" class="btn btn-utama">Mulai Layani</button>
+              </form>
+              <form method="POST" action="/petugas/aksi">
+                <input type="hidden" name="loket" value="{{.LoketTerpilih.ID}}">
+                <input type="hidden" name="aksi" value="panggil-ulang">
+                <button type="submit" class="btn btn-hantu">Panggil Ulang</button>
+              </form>
+              <form method="POST" action="/petugas/aksi" onsubmit="return confirm('Lewati tiket ini?')">
+                <input type="hidden" name="loket" value="{{.LoketTerpilih.ID}}">
+                <input type="hidden" name="aksi" value="lewati">
+                <button type="submit" class="btn btn-bahaya">Lewati</button>
+              </form>
+            {{else if eq .TiketAktif.Status "serving"}}
+              <form method="POST" action="/petugas/aksi">
+                <input type="hidden" name="loket" value="{{.LoketTerpilih.ID}}">
+                <input type="hidden" name="aksi" value="selesai">
+                <button type="submit" class="btn btn-utama">Selesaikan</button>
+              </form>
+            {{end}}
+          </div>
+        {{else}}
+          <div class="tiket-kosong">
+            <p class="catatan">Belum ada tiket aktif di loket ini.</p>
+            {{if .BisaPanggil}}
+              <form method="POST" action="/petugas/aksi">
+                <input type="hidden" name="loket" value="{{.LoketTerpilih.ID}}">
+                <input type="hidden" name="aksi" value="panggil">
+                <button type="submit" class="btn btn-utama">Panggil Berikutnya</button>
+              </form>
+            {{else}}
+              <p class="petunjuk-kecil">Belum ada antrean menunggu untuk layanan loket ini.</p>
+            {{end}}
+          </div>
+        {{end}}
+
+        {{if .Berikutnya}}
+          <h2 class="judul-kecil">Berikutnya</h2>
+          <ul class="daftar-antrean">
+            {{range .Berikutnya}}
+              <li>
+                <span class="nomor-antrean">{{.Nomor}}</span>
+                <span class="layanan-antrean">{{.LayananNama}}</span>
+              </li>
+            {{end}}
+          </ul>
+          {{if gt .SisaMenunggu 0}}<p class="petunjuk-kecil">+{{.SisaMenunggu}} antrean lagi</p>{{end}}
+        {{end}}
+      </div>
+    {{else}}
+      <p class="catatan">Belum ada loket aktif.</p>
+    {{end}}
+
+    <h2 class="judul-kecil">Ambilkan nomor untuk pengunjung</h2>
     <div class="daftar-layanan">
       {{range .Layanan}}
         <article class="kartu-layanan" data-layanan-id="{{.ID}}">
@@ -38,6 +113,7 @@
           </div>
           <form method="POST" action="/ambil">
             <input type="hidden" name="layanan" value="{{.ID}}">
+            {{if $.AdaLoket}}<input type="hidden" name="loket" value="{{$.LoketTerpilih.ID}}">{{end}}
             <button type="submit" class="btn btn-utama">Ambilkan Nomor</button>
           </form>
         </article>
@@ -48,7 +124,7 @@
 
     {{if .Terakhir}}
       <p class="judul-kecil">Nomor terakhir</p>
-      <a class="chip" href="/tiket/{{.Terakhir.ID}}/qr">{{.Terakhir.Nomor}} &middot; lihat QR</a>
+      <a class="chip" href="/tiket/{{.Terakhir.ID}}/qr{{if .LoketTerpilih.ID}}?loket={{.LoketTerpilih.ID | urlquery}}{{end}}">{{.Terakhir.Nomor}} &middot; lihat QR</a>
     {{end}}
   </section>
 </main>

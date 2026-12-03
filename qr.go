@@ -21,6 +21,7 @@ type DataQR struct {
 	NamaLayanan string
 	StatusLabel string
 	URLTiket    string
+	LoketID     string
 }
 
 // alamatDasar menentukan URL publik yang dipakai di dalam QR.
@@ -141,6 +142,7 @@ func (a *Aplikasi) tiketQR(w http.ResponseWriter, r *http.Request) {
 		NamaLayanan: tiket.LayananNama,
 		StatusLabel: labelStatus(tiket.Status),
 		URLTiket:    urlTiket,
+		LoketID:     r.URL.Query().Get("loket"),
 	}
 
 	a.render(w, "qr", data)

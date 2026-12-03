@@ -3,7 +3,7 @@
   <section class="kartu-kaca qr">
     <div class="tiket-kepala">
       <span class="status status-{{.Tiket.Status}}">{{.StatusLabel}}</span>
-      <a class="tautan-kecil" href="/petugas">&larr; Petugas</a>
+      <a class="tautan-kecil" href="/petugas{{if .LoketID}}?loket={{.LoketID | urlquery}}{{end}}">&larr; Petugas</a>
     </div>
 
     <p class="deskripsi">{{.KodeLayanan}} — {{.NamaLayanan}}</p>
@@ -19,7 +19,7 @@
 
     <div class="aksi-tiket">
       <a class="btn btn-utama" href="/tiket/{{.Tiket.ID}}" target="_blank" rel="noopener">Buka Halaman Tiket</a>
-      <a class="btn btn-hantu" href="/petugas">Ambil Nomor Lagi</a>
+      <a class="btn btn-hantu" href="/petugas{{if .LoketID}}?loket={{.LoketID | urlquery}}{{end}}">Ambil Nomor Lagi</a>
     </div>
 
     <p class="petunjuk-kecil">QR berisi alamat halaman tiket. Pastikan HP pengunjung terhubung ke jaringan yang sama dengan server ini.</p>

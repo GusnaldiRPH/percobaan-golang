@@ -1059,3 +1059,152 @@ select:focus-visible {
     font-size: clamp(64px, 9vw, 96px);
   }
 }
+
+/* ---------- Panel petugas ---------- */
+.petugas {
+  width: 100%;
+  max-width: 680px;
+  padding: 32px 28px;
+  text-align: left;
+}
+
+.petugas > .deskripsi {
+  max-width: 560px;
+  margin-left: 0;
+}
+
+.pilihan-loket {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-aktif {
+  color: #04120c;
+  background: var(--emerald);
+  border-color: var(--emerald);
+}
+
+.chip-aktif:hover {
+  color: #04120c;
+  background: var(--emerald-2);
+  border-color: var(--emerald-2);
+}
+
+.panel-operator {
+  margin-top: 8px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--line);
+}
+
+.operator-kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.operator-kepala h2 {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tiket-aktif {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.tiket-aktif .nomor-besar {
+  margin: 10px 0 4px;
+  font-size: clamp(44px, 12vw, 64px);
+}
+
+.tiket-aktif .deskripsi {
+  margin-top: 0;
+  font-size: 13px;
+}
+
+.tiket-kosong {
+  padding: 14px 0 2px;
+  text-align: center;
+}
+
+.tiket-kosong .catatan {
+  margin-top: 0;
+}
+
+.tiket-kosong .btn {
+  margin-top: 12px;
+}
+
+.aksi-operator {
+  margin-top: 16px;
+}
+
+.aksi-operator .btn {
+  min-width: 140px;
+}
+
+.daftar-antrean {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daftar-antrean li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+}
+
+.nomor-antrean {
+  color: var(--emerald-3);
+  font-family: "Syncopate", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.layanan-antrean {
+  color: var(--muted);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 12px;
+  text-align: right;
+}
+
+.petugas .judul-kecil {
+  margin-top: 26px;
+}
+
+@media (max-width: 600px) {
+  .petugas {
+    padding: 26px 20px;
+  }
+
+  .operator-kepala {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .aksi-operator {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aksi-operator form,
+  .aksi-operator .btn {
+    width: 100%;
+  }
+}

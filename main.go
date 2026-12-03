@@ -60,8 +60,9 @@ type DataTiket struct {
 func (a *Aplikasi) daftarRute(mux *http.ServeMux) {
 	mux.HandleFunc("/", a.beranda)
 	mux.HandleFunc("/antrean", a.antrean)
-	mux.HandleFunc("/petugas", a.petugas)
-	mux.HandleFunc("/ambil", a.ambil)
+	mux.HandleFunc("GET /petugas", a.petugas)
+	mux.HandleFunc("POST /petugas/aksi", a.aksiPetugas)
+	mux.HandleFunc("POST /ambil", a.ambil)
 	mux.HandleFunc("GET /tiket/{id}", a.tiket)
 	mux.HandleFunc("GET /tiket/{id}/qr", a.tiketQR)
 	mux.HandleFunc("GET /tiket/{id}/qr.png", a.gambarQR)
@@ -123,6 +124,7 @@ func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	}
 
 	layananID := r.FormValue("layanan")
+	loketID := r.FormValue("loket")
 
 	var baru queue.Tiket
 	var berhasil bool
@@ -133,7 +135,11 @@ func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if berhasil {
-		http.Redirect(w, r, "/tiket/"+url.PathEscape(baru.ID)+"/qr", http.StatusSeeOther)
+		tujuan := "/tiket/" + url.PathEscape(baru.ID) + "/qr"
+		if loketID != "" {
+			tujuan += "?loket=" + url.QueryEscape(loketID)
+		}
+		http.Redirect(w, r, tujuan, http.StatusSeeOther)
 		return
 	}
 
