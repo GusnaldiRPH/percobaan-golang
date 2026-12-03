@@ -964,3 +964,98 @@ select:focus-visible {
     transform: none;
   }
 }
+
+/* ---------- Tata letak halaman antrean pengunjung ---------- */
+.antrean-utama {
+  min-width: 0;
+  max-width: 1100px;
+  padding: 32px 36px;
+}
+
+.antrean-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.antrean-kolom-kiri,
+.antrean-kolom-kanan,
+.antrean-riwayat {
+  min-width: 0;
+}
+
+.antrean-riwayat {
+  grid-column: 1 / -1;
+}
+
+.antrean-kolom-kiri {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.antrean-kolom-kiri .deskripsi {
+  margin-top: 0;
+}
+
+.antrean-kolom-kanan .judul-kecil:first-child,
+.antrean-riwayat .judul-kecil {
+  margin-top: 0;
+}
+
+@media (max-width: 639px) {
+  .antrean-utama {
+    padding: 26px 20px;
+  }
+
+  .antrean-kolom-kiri {
+    position: static;
+    top: auto;
+  }
+}
+
+@media (min-width: 640px) {
+  .antrean-utama {
+    padding: 28px 24px;
+  }
+
+  .antrean-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .antrean-utama .nomor-besar {
+    font-size: clamp(44px, 7vw, 64px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .antrean-utama {
+    padding: 32px 36px;
+  }
+
+  .antrean-grid {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  }
+
+  .antrean-kolom-kiri {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .antrean-kolom-kanan {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .antrean-riwayat {
+    grid-column: 1 / -1;
+  }
+
+  .antrean-utama .nomor-besar {
+    font-size: clamp(64px, 9vw, 96px);
+  }
+}
