@@ -492,6 +492,7 @@ const halamanBeranda = `<!DOCTYPE html>
       <nav class="nav-links">
         <a href="#fitur">Fitur</a>
         <a href="#cara">Cara Kerja</a>
+        <a href="/petugas">Area Petugas</a>
         <a class="nav-cta" href="/antrean">Buka Antrean</a>
       </nav>
     </header>
@@ -501,17 +502,17 @@ const halamanBeranda = `<!DOCTYPE html>
         <div class="hero-copy">
           <span class="badge"><i></i>Antrean digital · tenang &amp; modern</span>
           <h1>Antrean yang tenang,<br><span class="mint">seperti hujan malam.</span></h1>
-          <p class="lead">Ambil nomor antrean tanpa berdesakan. Dapatkan nomor secara instan, pantau riwayat, dan biarkan suasana hutan hijau membuat menunggu terasa lebih nyaman.</p>
+          <p class="lead">Petugas membuatkan nomor antrean untukmu, lalu kamu cukup memindai QR untuk membuka halaman antrean pribadi. Pantau posisi dan estimasi tanpa berdesakan.</p>
           <div class="hero-actions">
             <a class="btn primary" href="/antrean">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-              Ambil Nomor
+              Buka Antrean
             </a>
             <a class="btn ghost" href="#cara">Lihat Cara Kerja</a>
           </div>
           <div class="meta">
             <span>Tanpa daftar</span>
-            <span>Langsung dapat nomor</span>
+            <span>Cukup pindai QR</span>
             <span>Gratis</span>
           </div>
         </div>
@@ -550,22 +551,22 @@ const halamanBeranda = `<!DOCTYPE html>
             <div class="ikon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.09 12.69a1 1 0 0 0 .77 1.64H11l-1 7.67 8.91-10.69a1 1 0 0 0-.77-1.64H12z"/></svg>
             </div>
-            <h3>Nomor instan</h3>
-            <p>Sekali tekan, nomor antrean langsung muncul dan tercatat. Tidak perlu formulir atau pendaftaran apa pun.</p>
+            <h3>Nomor dari petugas</h3>
+            <p>Petugas membuat nomor dalam sekali tekan. Nomor langsung muncul beserta QR untuk dipindai pengunjung.</p>
           </article>
           <article class="fitur-kartu glass">
             <div class="ikon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
             </div>
-            <h3>Riwayat rapi</h3>
-            <p>Nomor sebelumnya tersimpan sebagai chip kecil, jadi kamu bisa melihat urutan tanpa menggulir halaman.</p>
+            <h3>Status real-time</h3>
+            <p>Posisi dan estimasi tunggu diperbarui otomatis, jadi kamu tahu kapan harus bersiap.</p>
           </article>
           <article class="fitur-kartu glass">
             <div class="ikon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3"/><path d="M14 20h3"/><path d="M20 20h1"/></svg>
             </div>
-            <h3>Antrean per layanan</h3>
-            <p>Setiap layanan punya penomoran sendiri, jadi antrean A dan B berjalan rapi tanpa saling mengganggu.</p>
+            <h3>QR per tiket</h3>
+            <p>Setiap nomor punya QR sendiri. Pindai sekali, halaman tiket langsung terbuka di HP.</p>
           </article>
         </div>
       </section>
@@ -573,24 +574,24 @@ const halamanBeranda = `<!DOCTYPE html>
       <section class="cara" id="cara">
         <div class="judul-bagian">
           <div class="eyebrow">Cara Kerja</div>
-          <h2>Tiga langkah, tanpa ribet</h2>
-          <p>Dirancang untuk alur yang jelas: ambil nomor, tunggu panggilan, selesai.</p>
+          <h2>Tiga langkah, cukup pindai</h2>
+          <p>Alurnya sederhana: petugas membuat nomor, kamu pindai QR, lalu pantau status.</p>
         </div>
         <div class="grid-cara">
           <article class="langkah glass">
             <div class="angka">01</div>
-            <h3>Buka halaman antrean</h3>
-            <p>Masuk ke halaman antrean dan lihat nomor terakhir yang sedang dipanggil.</p>
+            <h3>Petugas membuat nomor</h3>
+            <p>Pilih layanan yang dibutuhkan, lalu petugas membuatkan nomor antrean untukmu.</p>
           </article>
           <article class="langkah glass">
             <div class="angka">02</div>
-            <h3>Ambil nomormu</h3>
-            <p>Tekan tombol Ambil Nomor. Nomor baru langsung muncul dengan efek bercahaya.</p>
+            <h3>Pindai QR</h3>
+            <p>Arahkan kamera HP ke QR yang ditunjukkan petugas. Halaman tiketmu langsung terbuka.</p>
           </article>
           <article class="langkah glass">
             <div class="angka">03</div>
-            <h3>Tunggu dengan tenang</h3>
-            <p>Nomormu tersimpan di riwayat. Duduk santai dan tunggu giliran dipanggil.</p>
+            <h3>Pantau dengan tenang</h3>
+            <p>Posisi dan estimasi diperbarui otomatis. Duduk santai dan tunggu giliran dipanggil.</p>
           </article>
         </div>
       </section>
@@ -598,8 +599,8 @@ const halamanBeranda = `<!DOCTYPE html>
       <section class="cta">
         <div class="cta-kartu glass">
           <div>
-            <h2>Siap mengambil nomor?</h2>
-            <p>Suasana hutan malam sudah menunggu. Mulai antreanmu dalam satu klik.</p>
+            <h2>Siap antre dengan tenang?</h2>
+            <p>Minta nomor ke petugas, pindai QR, lalu pantau statusmu dari HP.</p>
           </div>
           <a class="btn primary" href="/antrean">
             Buka Halaman Antrean
@@ -613,7 +614,7 @@ const halamanBeranda = `<!DOCTYPE html>
   <footer>
     <div class="bungkus footer-dalam">
       <span>&copy; 2026 Hutan Antrean · Hujan Malam di Hutan Hijau</span>
-      <span><a href="/antrean">Halaman Antrean</a> &nbsp;·&nbsp; <a href="#fitur">Fitur</a> &nbsp;·&nbsp; <a href="#cara">Cara Kerja</a></span>
+      <span><a href="/antrean">Halaman Antrean</a> &nbsp;·&nbsp; <a href="/petugas">Area Petugas</a> &nbsp;·&nbsp; <a href="#fitur">Fitur</a> &nbsp;·&nbsp; <a href="#cara">Cara Kerja</a></span>
     </div>
   </footer>
 

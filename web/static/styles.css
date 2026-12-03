@@ -454,7 +454,8 @@ code {
 @media (max-width: 480px) {
   .beranda,
   .antrean,
-  .tiket {
+  .tiket,
+  .qr {
     padding: 28px 20px;
   }
 
@@ -617,4 +618,45 @@ code {
 
 .kartu-layanan .btn {
   width: 100%;
+}
+
+/* ---------- Area petugas & QR ---------- */
+.tautan-grup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.qr {
+  width: 100%;
+  max-width: 480px;
+  padding: 30px 28px;
+  text-align: center;
+}
+
+.qr-bungkus {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 12px;
+}
+
+.qr-bungkus img {
+  width: min(320px, 74vw);
+  height: auto;
+  padding: 14px;
+  background: #ecfdf5;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(110, 231, 183, 0.35),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+  image-rendering: pixelated;
+}
+
+.qr-url {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: rgba(167, 243, 208, 0.75);
+  word-break: break-all;
 }

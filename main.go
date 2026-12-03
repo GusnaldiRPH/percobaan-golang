@@ -60,8 +60,11 @@ type DataTiket struct {
 func (a *Aplikasi) daftarRute(mux *http.ServeMux) {
 	mux.HandleFunc("/", a.beranda)
 	mux.HandleFunc("/antrean", a.antrean)
+	mux.HandleFunc("/petugas", a.petugas)
 	mux.HandleFunc("/ambil", a.ambil)
 	mux.HandleFunc("GET /tiket/{id}", a.tiket)
+	mux.HandleFunc("GET /tiket/{id}/qr", a.tiketQR)
+	mux.HandleFunc("GET /tiket/{id}/qr.png", a.gambarQR)
 	mux.HandleFunc("POST /tiket/{id}/batal", a.batalkanTiket)
 	mux.HandleFunc("GET /api/tiket/{id}", a.apiTiket)
 	mux.HandleFunc("GET /api/antrean", a.apiAntrean)
@@ -115,7 +118,7 @@ func (a *Aplikasi) antrean(w http.ResponseWriter, r *http.Request) {
 
 func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Redirect(w, r, "/antrean", http.StatusSeeOther)
+		http.Redirect(w, r, "/petugas", http.StatusSeeOther)
 		return
 	}
 
@@ -130,11 +133,11 @@ func (a *Aplikasi) ambil(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if berhasil {
-		http.Redirect(w, r, "/tiket/"+url.PathEscape(baru.ID), http.StatusSeeOther)
+		http.Redirect(w, r, "/tiket/"+url.PathEscape(baru.ID)+"/qr", http.StatusSeeOther)
 		return
 	}
 
-	http.Redirect(w, r, "/antrean", http.StatusSeeOther)
+	http.Redirect(w, r, "/petugas", http.StatusSeeOther)
 }
 
 func (a *Aplikasi) tiket(w http.ResponseWriter, r *http.Request) {
@@ -291,7 +294,7 @@ func labelStatus(status queue.Status) string {
 func main() {
 	// Tiap halaman diparse bersama layout agar blok "konten" terpisah.
 	tmpl := make(map[string]*template.Template)
-	for _, halaman := range []string{"antrean", "tiket"} {
+	for _, halaman := range []string{"antrean", "tiket", "petugas", "qr"} {
 		t, err := template.ParseFS(
 			berkasTemplate,
 			"web/templates/layout.html",
@@ -314,5 +317,10 @@ func main() {
 	}
 
 	fmt.Printf("Server jalan di http://localhost:%s\n", port)
+	if base := os.Getenv("BASE_URL"); base != "" {
+		fmt.Printf("QR memakai BASE_URL=%s\n", base)
+	} else if ip := ipLokal(); ip != "" {
+		fmt.Printf("Akses dari HP: http://%s:%s\n", ip, port)
+	}
 	log.Fatal(http.ListenAndServe(":"+port, mux))
 }

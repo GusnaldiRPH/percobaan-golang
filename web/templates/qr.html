@@ -1,0 +1,28 @@
+{{define "konten"}}
+<main class="halaman-tengah">
+  <section class="kartu-kaca qr">
+    <div class="tiket-kepala">
+      <span class="status status-{{.Tiket.Status}}">{{.StatusLabel}}</span>
+      <a class="tautan-kecil" href="/petugas">&larr; Petugas</a>
+    </div>
+
+    <p class="deskripsi">{{.KodeLayanan}} — {{.NamaLayanan}}</p>
+    <div class="nomor-besar nomor-glow">{{.Tiket.Nomor}}</div>
+
+    <p class="catatan">Tunjukkan QR ini ke pengunjung. Cukup pindai untuk membuka halaman antrean pribadi.</p>
+
+    <div class="qr-bungkus">
+      <img src="/tiket/{{.Tiket.ID}}/qr.png" alt="QR untuk tiket {{.Tiket.Nomor}}" width="320" height="320">
+    </div>
+
+    <p class="qr-url">{{.URLTiket}}</p>
+
+    <div class="aksi-tiket">
+      <a class="btn btn-utama" href="{{.URLTiket}}">Buka Halaman Tiket</a>
+      <a class="btn btn-hantu" href="/petugas">Ambil Nomor Lagi</a>
+    </div>
+
+    <p class="petunjuk-kecil">QR berisi alamat halaman tiket. Pastikan HP pengunjung terhubung ke jaringan yang sama dengan server ini.</p>
+  </section>
+</main>
+{{end}}

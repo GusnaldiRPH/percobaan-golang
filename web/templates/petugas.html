@@ -1,0 +1,56 @@
+{{define "konten"}}
+<main class="halaman-tengah">
+  <section class="kartu-kaca antrean">
+    <div class="antrean-kepala">
+      <h1>Area <span class="mint">Petugas</span></h1>
+      <div class="tautan-grup">
+        <a class="tautan-kecil" href="/antrean">Halaman Pengunjung</a>
+        <a class="tautan-kecil" href="/">&larr; Beranda</a>
+      </div>
+    </div>
+
+    <p class="deskripsi">Pilih layanan untuk membuat nomor. Setelah nomor dibuat, tunjukkan QR kepada pengunjung untuk dipindai.</p>
+
+    <ol class="langkah-alur" aria-label="Tahapan petugas">
+      <li class="aktif"><span>1</span>Pilih layanan</li>
+      <li><span>2</span>Buat nomor</li>
+      <li><span>3</span>Serahkan QR</li>
+    </ol>
+
+    <h2 class="judul-kecil">Layanan tersedia</h2>
+    <div class="daftar-layanan">
+      {{range .Layanan}}
+        <article class="kartu-layanan" data-layanan-id="{{.ID}}">
+          <div class="layanan-utama">
+            <span class="layanan-kode">{{.Kode}}</span>
+            <div>
+              <h3>{{.Nama}}</h3>
+              <p class="layanan-meta">
+                <span data-live="menunggu">{{.Menunggu}}</span> menunggu
+                &middot; &plusmn; <span data-live="estimasi">{{.EstimasiBaru}}</span> mnt
+                &middot; <span data-live="loket">{{.LoketAktif}}</span> loket
+              </p>
+            </div>
+          </div>
+          <div class="layanan-dipanggil">
+            <span class="label-kecil">Sedang dipanggil</span>
+            <strong data-live="dipanggil">{{if .SedangDipanggil}}{{.SedangDipanggil}}{{else}}&mdash;{{end}}</strong>
+          </div>
+          <form method="POST" action="/ambil">
+            <input type="hidden" name="layanan" value="{{.ID}}">
+            <button type="submit" class="btn btn-utama">Ambilkan Nomor</button>
+          </form>
+        </article>
+      {{else}}
+        <p class="catatan">Belum ada layanan aktif.</p>
+      {{end}}
+    </div>
+
+    {{if .Terakhir}}
+      <p class="judul-kecil">Nomor terakhir</p>
+      <a class="chip" href="/tiket/{{.Terakhir.ID}}/qr">{{.Terakhir.Nomor}} &middot; lihat QR</a>
+    {{end}}
+  </section>
+</main>
+<script src="/static/antrean.js" defer></script>
+{{end}}

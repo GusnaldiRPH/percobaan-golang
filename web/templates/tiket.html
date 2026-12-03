@@ -7,8 +7,8 @@
     </div>
 
     <ol class="langkah-alur" aria-label="Tahapan pengunjung">
-      <li class="selesai"><span>1</span>Pilih</li>
-      <li class="selesai"><span>2</span>Ambil</li>
+      <li class="selesai"><span>1</span>Pindai</li>
+      <li class="selesai"><span>2</span>Buka</li>
       <li class="aktif"><span>3</span>Pantau</li>
     </ol>
 
@@ -35,7 +35,7 @@
     {{else if eq .Tiket.Status "done"}}
       <p class="catatan">Terima kasih, layanan sudah selesai.</p>
     {{else if eq .Tiket.Status "skipped"}}
-      <p class="catatan">Nomor ini dilewati. Silakan ambil nomor baru.</p>
+      <p class="catatan">Nomor ini dilewati. Silakan minta nomor baru ke petugas.</p>
     {{else}}
       <p class="catatan">Tiket ini sudah dibatalkan.</p>
     {{end}}
@@ -46,7 +46,7 @@
           <button type="submit" class="btn btn-bahaya">Batalkan Tiket</button>
         </form>
       {{end}}
-      <a class="btn btn-hantu" href="/antrean">Ambil Nomor Lagi</a>
+      <a class="btn btn-hantu" href="/antrean">Kembali ke Antrean</a>
     </div>
   </section>
 </main>

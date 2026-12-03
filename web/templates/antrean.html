@@ -3,21 +3,26 @@
   <section class="kartu-kaca antrean">
     <div class="antrean-kepala">
       <h1>Antrean <span class="mint">Sederhana</span></h1>
-      <a class="tautan-kecil" href="/">&larr; Beranda</a>
+      <div class="tautan-grup">
+        <a class="tautan-kecil" href="/petugas">Area Petugas</a>
+        <a class="tautan-kecil" href="/">&larr; Beranda</a>
+      </div>
     </div>
 
     <ol class="langkah-alur" aria-label="Tahapan pengunjung">
-      <li class="aktif"><span>1</span>Pilih layanan</li>
-      <li><span>2</span>Ambil nomor</li>
+      <li class="aktif"><span>1</span>Pindai QR</li>
+      <li><span>2</span>Buka tiket</li>
       <li><span>3</span>Pantau status</li>
     </ol>
+
+    <p class="catatan">Minta nomor ke petugas, lalu pindai QR yang ditunjukkan untuk membuka halaman tiketmu.</p>
 
     {{if .TiketTerakhir}}
       <p class="deskripsi">Nomor terakhir diambil</p>
       <a class="nomor-besar nomor-glow tautan-nomor" href="/tiket/{{.TiketTerakhir.ID}}">{{.TiketTerakhir.Nomor}}</a>
       <p class="petunjuk-kecil">Klik nomor untuk melihat status tiket</p>
     {{else}}
-      <p class="deskripsi">Belum ada antrean hari ini. Pilih layanan untuk mengambil nomor.</p>
+      <p class="deskripsi">Belum ada antrean hari ini. Minta nomor ke petugas untuk memulai.</p>
     {{end}}
 
     <h2 class="judul-kecil">Pilih layanan</h2>
@@ -39,10 +44,6 @@
             <span class="label-kecil">Sedang dipanggil</span>
             <strong data-live="dipanggil">{{if .SedangDipanggil}}{{.SedangDipanggil}}{{else}}&mdash;{{end}}</strong>
           </div>
-          <form method="POST" action="/ambil">
-            <input type="hidden" name="layanan" value="{{.ID}}">
-            <button type="submit" class="btn btn-utama">Ambil Nomor</button>
-          </form>
         </article>
       {{end}}
     </div>
